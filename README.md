@@ -19,6 +19,8 @@ backend, set `VITE_API_URL` in a local `.env` file.
 - Output directory: `dist`
 - Environment variable: `VITE_API_URL` set to the deployed backend base URL,
   without a trailing slash
+- `vercel.json` configures SPA route rewrites so direct links such as `/login`
+  load correctly.
 
 The backend and MongoDB database must be deployed separately for login and
 issue-management features to work.
