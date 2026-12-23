@@ -14,7 +14,8 @@ export default function HandlerDashboard() {
     setLoadError("");
     setLoading(true);
     try {
-      setIssues(await apiRequest("/api/issues/open"));
+      const data = await apiRequest("/api/issues/open");
+      setIssues(Array.isArray(data) ? data : data.issues || []);
     } catch (err) {
       setLoadError(err.message);
     } finally {

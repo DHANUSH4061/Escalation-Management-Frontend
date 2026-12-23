@@ -28,7 +28,8 @@ export default function EscalationDashboard() {
     setLoadError("");
     setLoading(true);
     try {
-      setIssues(await apiRequest("/api/issues/escalated"));
+      const data = await apiRequest("/api/issues/escalated");
+      setIssues(Array.isArray(data) ? data : data.issues || []);
     } catch (err) {
       setLoadError(err.message);
     } finally {
@@ -70,7 +71,7 @@ export default function EscalationDashboard() {
     <section className="workspace-page">
       <header className="page-header">
         <div>
-          <div className="page-eyebrow"><span className="brand-spark" /> ESCALATION MANAGEMENT</div>
+          <div className="page-eyebrow"><span className="brand-spark" /> CONDITIONAL ESCALATION</div>
           <h1>Escalation queue</h1>
           <p>Review cases that crossed the configured severity or response-time threshold.</p>
         </div>

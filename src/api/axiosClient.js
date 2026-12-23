@@ -1,7 +1,10 @@
 import axios from "axios";
+import { API_BASE_URL } from "./baseUrl";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5050",
+  baseURL: API_BASE_URL,
+  // Generous timeout: the free-tier backend can take a while to cold-start.
+  timeout: 60000,
   headers: { "Content-Type": "application/json" },
 });
 

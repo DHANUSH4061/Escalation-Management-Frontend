@@ -9,7 +9,7 @@ const homeByRole = {
 
 export default function PublicOnlyRoute({ children }) {
   const { status, user } = useAuth();
-  if (status === "loading") return <div className="loading">Loading...</div>;
-  if (status === "authenticated") return <Navigate to={homeByRole[user.role]} replace />;
+  if (status === "loading") return <div className="loading">Checking your session…</div>;
+  if (status === "authenticated") return <Navigate to={homeByRole[user?.role] || "/login"} replace />;
   return children;
 }

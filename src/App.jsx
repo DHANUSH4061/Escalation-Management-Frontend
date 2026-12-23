@@ -54,16 +54,16 @@ export default function App() {
             path="/"
             element={
               status === "loading"
-                ? <div className="loading">Loading...</div>
-                : <Navigate to={status === "authenticated" ? homeByRole[user.role] : "/login"} replace />
+                ? <div className="loading">Checking your session…</div>
+                : <Navigate to={status === "authenticated" ? homeByRole[user?.role] || "/login" : "/login"} replace />
             }
           />
           <Route
             path="*"
             element={
               status === "loading"
-                ? <div className="loading">Loading...</div>
-                : <Navigate to={status === "authenticated" ? homeByRole[user.role] : "/login"} replace />
+                ? <div className="loading">Checking your session…</div>
+                : <Navigate to={status === "authenticated" ? homeByRole[user?.role] || "/login" : "/login"} replace />
             }
           />
         </Routes>

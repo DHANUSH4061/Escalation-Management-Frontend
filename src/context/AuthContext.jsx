@@ -5,22 +5,41 @@ import { setUnauthorizedHandler } from "../api/axiosClient";
 
 const AuthContext = createContext(null);
 
+const extractUser = (data) => {
+  const candidate = data?.user ?? data?.data?.user ?? data?.data ?? null;
+  return candidate && typeof candidate === "object" ? candidate : null;
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState("loading");
+  // No stored token means guest: resolve immediately instead of waiting on
+  // GET /api/auth/me, which can hang on a cold-starting backend and leave
+  // first-time visitors staring at "Loading...".
+  const [status, setStatus] = useState(() =>
+    localStorage.getItem("token") ? "loading" : "guest"
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!localStorage.getItem("token")) return;
+    let cancelled = false;
     getMe({ skipAuthRedirect: true })
       .then((response) => {
-        setUser(response.data.user);
+        if (cancelled) return;
+        setUser(extractUser(response.data));
         setStatus("authenticated");
       })
-      .catch(() => {
-        localStorage.removeItem("token");
+      .catch((error) => {
+        if (cancelled) return;
+        // Only an explicit 401 invalidates the session. A network error or
+        // timeout (e.g. backend cold start) keeps the token for next load.
+        if (error.response?.status === 401) localStorage.removeItem("token");
         setUser(null);
         setStatus("guest");
       });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const forceLogout = useCallback(() => {
@@ -34,18 +53,29 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const response = await loginUser({ email, password });
-    localStorage.setItem("token", response.data.token);
-    setUser(response.data.user);
+    const token = response.data.token ?? response.data.data?.token;
+    if (token) localStorage.setItem("token", token);
+    let currentUser = extractUser(response.data);
+    if (!currentUser) {
+      // Cookie/token-only login response: fetch the profile explicitly.
+      currentUser = extractUser((await getMe({ skipAuthRedirect: true })).data);
+    }
+    setUser(currentUser);
     setStatus("authenticated");
-    return response.data;
+    return { ...response.data, user: currentUser };
   };
 
   const register = async (data) => {
     const response = await registerUser(data);
-    localStorage.setItem("token", response.data.token);
-    setUser(response.data.user);
-    setStatus("authenticated");
-    return response.data;
+    const token = response.data.token ?? response.data.data?.token;
+    if (token) localStorage.setItem("token", token);
+    let currentUser = extractUser(response.data);
+    if (!currentUser && token) {
+      currentUser = extractUser((await getMe({ skipAuthRedirect: true })).data);
+    }
+    setUser(currentUser);
+    setStatus(token ? "authenticated" : "guest");
+    return { ...response.data, user: currentUser };
   };
 
   const logout = () => {

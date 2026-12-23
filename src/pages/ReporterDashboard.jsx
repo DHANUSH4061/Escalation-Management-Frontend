@@ -30,7 +30,8 @@ export default function ReporterDashboard() {
     setLoadError("");
     setLoading(true);
     try {
-      setIssues(await apiRequest("/api/issues/my"));
+      const data = await apiRequest("/api/issues/my");
+      setIssues(Array.isArray(data) ? data : data.issues || []);
     } catch (err) {
       setLoadError(err.message);
     } finally {
@@ -139,7 +140,7 @@ export default function ReporterDashboard() {
                 <option value="4">4 · High impact</option>
                 <option value="5">5 · Critical impact</option>
               </select>
-              <span className="field-note">Higher-severity cases may be escalated automatically.</span>
+              <span className="field-note">Conditional escalation: higher-severity cases, and cases left waiting too long, are escalated automatically.</span>
             </label>
             <button className="button submit-button" type="submit" disabled={submitting}>
               {submitting ? "Submitting…" : "Submit case"}
